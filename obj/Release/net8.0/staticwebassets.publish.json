@@ -1,0 +1,58 @@
+{
+  "Version": 1,
+  "Hash": "RlBLobh6Z8kTYXiqO/DgwyDcUO2oJhIDHKQMNZp7WT8=",
+  "Source": "AspApp",
+  "BasePath": "_content/AspApp",
+  "Mode": "Default",
+  "ManifestType": "Publish",
+  "ReferencedProjectsConfiguration": [],
+  "DiscoveryPatterns": [
+    {
+      "Name": "AspApp\\wwwroot",
+      "Source": "AspApp",
+      "ContentRoot": "c:\\Users\\Administrator\\Documents\\asp_app\\wwwroot\\",
+      "BasePath": "_content/AspApp",
+      "Pattern": "**"
+    }
+  ],
+  "Assets": [
+    {
+      "Identity": "C:\\Users\\Administrator\\Documents\\asp_app\\wwwroot\\css\\site.css",
+      "SourceId": "AspApp",
+      "SourceType": "Discovered",
+      "ContentRoot": "c:\\Users\\Administrator\\Documents\\asp_app\\wwwroot\\",
+      "BasePath": "_content/AspApp",
+      "RelativePath": "css/site.css",
+      "AssetKind": "All",
+      "AssetMode": "All",
+      "AssetRole": "Primary",
+      "AssetMergeBehavior": "PreferTarget",
+      "AssetMergeSource": "",
+      "RelatedAsset": "",
+      "AssetTraitName": "",
+      "AssetTraitValue": "",
+      "CopyToOutputDirectory": "Never",
+      "CopyToPublishDirectory": "PreserveNewest",
+      "OriginalItemSpec": "wwwroot\\css\\site.css"
+    },
+    {
+      "Identity": "C:\\Users\\Administrator\\Documents\\asp_app\\wwwroot\\js\\map.js",
+      "SourceId": "AspApp",
+      "SourceType": "Discovered",
+      "ContentRoot": "c:\\Users\\Administrator\\Documents\\asp_app\\wwwroot\\",
+      "BasePath": "_content/AspApp",
+      "RelativePath": "js/map.js",
+      "AssetKind": "All",
+      "AssetMode": "All",
+      "AssetRole": "Primary",
+      "AssetMergeBehavior": "PreferTarget",
+      "AssetMergeSource": "",
+      "RelatedAsset": "",
+      "AssetTraitName": "",
+      "AssetTraitValue": "",
+      "CopyToOutputDirectory": "Never",
+      "CopyToPublishDirectory": "PreserveNewest",
+      "OriginalItemSpec": "wwwroot\\js\\map.js"
+    }
+  ]
+}

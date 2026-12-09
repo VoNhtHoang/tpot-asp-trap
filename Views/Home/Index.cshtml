@@ -1,0 +1,240 @@
+@{
+    ViewData["Title"] = "Bản Đồ Danh Lam Thắng Cảnh Việt Nam";
+}
+
+<div class="map-container-wrapper">
+    <!-- Sidebar danh sách và tìm kiếm -->
+    <aside class="sidebar-panel shadow" id="sidebarPanel">
+        <!-- Header tìm kiếm & bộ lọc -->
+        <div class="sidebar-header p-3 border-bottom bg-white sticky-top">
+            <div class="input-group search-box mb-2">
+                <span class="input-group-text bg-light border-end-0 text-muted">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                </span>
+                <input type="text" id="searchInput" class="form-control bg-light border-start-0 ps-0" 
+                       placeholder="Tìm danh lam, tỉnh thành..." autocomplete="off">
+                <button class="btn btn-outline-secondary border-start-0 border-light d-none" id="clearSearchBtn" type="button">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Bộ lọc Vùng miền -->
+            <div class="d-flex align-items-center gap-2 mb-2">
+                <span class="fs-7 text-muted fw-semibold"><i class="fa-solid fa-location-dot me-1"></i>Vùng:</span>
+                <select id="regionFilter" class="form-select form-select-sm border-secondary-subtle">
+                    <option value="Tất cả">Toàn bộ Việt Nam</option>
+                    <option value="Miền Bắc">Miền Bắc</option>
+                    <option value="Miền Trung">Miền Trung</option>
+                    <option value="Miền Nam">Miền Nam</option>
+                </select>
+            </div>
+
+            <!-- Filter chips theo Danh mục -->
+            <div class="category-chips-scroll" id="categoryChips">
+                <button class="chip active" data-category="Tất cả">
+                    <i class="fa-solid fa-globe"></i> Tất cả
+                </button>
+                <button class="chip" data-category="Thiên nhiên">
+                    <i class="fa-solid fa-mountain-sun text-success"></i> Thiên nhiên
+                </button>
+                <button class="chip" data-category="Lịch sử - Văn hóa">
+                    <i class="fa-solid fa-landmark text-primary"></i> Lịch sử - Văn hóa
+                </button>
+                <button class="chip" data-category="Tâm linh">
+                    <i class="fa-solid fa-place-of-worship text-warning"></i> Tâm linh
+                </button>
+                <button class="chip" data-category="Du lịch & Nghỉ dưỡng">
+                    <i class="fa-solid fa-umbrella-beach text-danger"></i> Nghỉ dưỡng
+                </button>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center mt-2 pt-2 border-top">
+                <span class="fs-7 text-muted">
+                    Hiển thị: <strong id="visibleCount" class="text-primary">0</strong> địa điểm
+                </span>
+                <button class="btn btn-sm btn-link text-decoration-none p-0 fs-7" id="resetMapBtn" title="Xem toàn cảnh Việt Nam">
+                    <i class="fa-solid fa-arrows-rotate me-1"></i> Toàn cảnh
+                </button>
+            </div>
+        </div>
+
+        <!-- Danh sách thẻ địa điểm -->
+        <div class="sidebar-content p-3" id="landmarksList">
+            <div class="text-center py-5" id="listLoadingSpinner">
+                <div class="spinner-border text-primary" role="status"></div>
+                <p class="text-muted mt-2 fs-7">Đang tải danh lam thắng cảnh...</p>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Khu vực hiển thị Map Leaflet -->
+    <section class="map-view-area">
+        <div id="map"></div>
+
+        <!-- Floating UI Buttons trên bản đồ -->
+        <div class="map-floating-controls">
+            <button class="floating-btn shadow" id="btnMyLocation" title="Vị trí của tôi">
+                <i class="fa-solid fa-crosshairs"></i>
+            </button>
+            <button class="floating-btn shadow" id="btnToggleSidebar" title="Đóng/Mở thanh danh sách">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+        </div>
+
+        <!-- Bản đồ chỉ dẫn người dùng -->
+        <div class="map-guide-badge shadow-sm" id="mapGuideBadge">
+            <i class="fa-solid fa-circle-info text-info me-1"></i> Mẹo: Click trực tiếp vào bất kỳ điểm nào trên bản đồ để lấy tọa độ và thêm danh lam mới!
+        </div>
+    </section>
+</div>
+
+<!-- MODAL: THÊM DANH LAM THẮNG CẢNH MỚI -->
+<div class="modal fade" id="addLandmarkModal" tabindex="-1" aria-labelledby="addLandmarkModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title fw-bold" id="addLandmarkModalLabel">
+                    <i class="fa-solid fa-map-pin me-2"></i>Thêm Danh Lam Thắng Cảnh Mới
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="addLandmarkForm">
+                <div class="modal-body p-4">
+                    <div class="alert alert-info py-2 px-3 fs-7 mb-3 d-flex align-items-center">
+                        <i class="fa-solid fa-lightbulb me-2 fs-6"></i>
+                        <span>Bạn có thể click trực tiếp lên bản đồ để tọa độ Vĩ độ/Kinh độ tự động điền vào form này.</span>
+                    </div>
+
+                    <!-- HONEYPOT PARAMETERS: Người dùng thật không nhìn thấy, bot/scanner autofill sẽ bị bắt -->
+                    <div style="display:none !important;" aria-hidden="true">
+                        <input type="text" name="is_admin_override" tabindex="-1" autocomplete="off" value="" />
+                        <input type="text" name="sql_debug_query" tabindex="-1" autocomplete="off" value="" />
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-md-8">
+                            <label class="form-label fw-semibold">Tên danh lam <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="Name" required placeholder="Ví dụ: Đầm Sen, Vườn Quốc Gia Cúc Phương...">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Danh mục <span class="text-danger">*</span></label>
+                            <select class="form-select" name="Category" required>
+                                <option value="Thiên nhiên">Thiên nhiên</option>
+                                <option value="Lịch sử - Văn hóa">Lịch sử - Văn hóa</option>
+                                <option value="Tâm linh">Tâm linh</option>
+                                <option value="Du lịch & Nghỉ dưỡng">Du lịch & Nghỉ dưỡng</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-8">
+                            <label class="form-label fw-semibold">Địa chỉ / Tỉnh thành <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="Address" required placeholder="Ví dụ: Ninh Bình, TP. Huế, Đà Nẵng...">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Vùng miền <span class="text-danger">*</span></label>
+                            <select class="form-select" name="Region" required>
+                                <option value="Miền Bắc">Miền Bắc</option>
+                                <option value="Miền Trung">Miền Trung</option>
+                                <option value="Miền Nam">Miền Nam</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Vĩ độ (Latitude) <span class="text-danger">*</span></label>
+                            <input type="number" step="0.000001" class="form-control" name="Latitude" id="inputLat" required placeholder="Ví dụ: 20.9101">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Kinh độ (Longitude) <span class="text-danger">*</span></label>
+                            <input type="number" step="0.000001" class="form-control" name="Longitude" id="inputLng" required placeholder="Ví dụ: 107.1839">
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">Đường dẫn ảnh (URL)</label>
+                            <input type="url" class="form-control" name="ImageUrl" placeholder="https://images.unsplash.com/...">
+                            <div class="form-text fs-8">Để trống sẽ dùng ảnh mặc định phong cảnh.</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Giá vé tham quan</label>
+                            <input type="text" class="form-control" name="TicketPrice" placeholder="Ví dụ: 50.000 VNĐ hoặc Miễn phí">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Thời điểm đẹp nhất</label>
+                            <input type="text" class="form-control" name="BestTimeToVisit" placeholder="Ví dụ: Mùa thu, Tháng 3 - Tháng 5...">
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">Mô tả giới thiệu <span class="text-danger">*</span></label>
+                            <textarea class="form-control" name="Description" rows="3" required placeholder="Nêu nét đặc sắc, lịch sử hoặc vẻ đẹp nổi bật..."></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy bỏ</button>
+                    <button type="submit" class="btn btn-primary" id="btnSubmitLandmark">
+                        <i class="fa-solid fa-floppy-disk me-1"></i> Lưu Vào Cơ Sở Dữ Liệu
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL: XEM CHI TIẾT DANH LAM -->
+<div class="modal fade" id="landmarkDetailModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content border-0 shadow overflow-hidden">
+            <div class="modal-hero-image" id="detailImage">
+                <button type="button" class="btn-close btn-close-white modal-hero-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                <div class="modal-hero-badge" id="detailCategoryBadge"></div>
+            </div>
+            <div class="modal-body p-4">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <div>
+                        <h4 class="fw-bold mb-1" id="detailName"></h4>
+                        <p class="text-muted fs-7 mb-0">
+                            <i class="fa-solid fa-location-dot text-danger me-1"></i>
+                            <span id="detailAddress"></span> (<span id="detailRegion" class="fw-medium text-dark"></span>)
+                        </p>
+                    </div>
+                    <div class="text-end">
+                        <span class="badge bg-warning text-dark fs-6 px-3 py-2 rounded-pill">
+                            <i class="fa-solid fa-star text-dark me-1"></i><span id="detailRating"></span>
+                        </span>
+                    </div>
+                </div>
+
+                <hr class="my-3 text-muted">
+
+                <div class="row g-3 mb-3">
+                    <div class="col-sm-6">
+                        <div class="p-3 bg-light rounded-3">
+                            <span class="fs-8 text-muted d-block text-uppercase fw-bold"><i class="fa-solid fa-ticket text-primary me-1"></i> Vé tham quan</span>
+                            <span class="fw-semibold text-dark" id="detailPrice"></span>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="p-3 bg-light rounded-3">
+                            <span class="fs-8 text-muted d-block text-uppercase fw-bold"><i class="fa-solid fa-calendar-check text-success me-1"></i> Thời điểm lý tưởng</span>
+                            <span class="fw-semibold text-dark" id="detailBestTime"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <h6 class="fw-bold mb-2">Giới thiệu</h6>
+                <p class="text-secondary leading-relaxed" id="detailDesc"></p>
+
+                <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+                    <a href="#" target="_blank" class="btn btn-outline-primary" id="detailDirectionsBtn">
+                        <i class="fa-solid fa-diamond-turn-right me-1"></i> Chỉ Đường (Google Maps)
+                    </a>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/map.js" asp-append-version="true"></script>
+}

@@ -1,0 +1,372 @@
+/* ========================================================
+   Vietnam Landmarks Map - Site Styles
+   ======================================================== */
+
+:root {
+    --primary-color: #0d6efd;
+    --primary-dark: #0a58ca;
+    --nature-color: #198754;
+    --history-color: #0d6efd;
+    --spiritual-color: #d97706;
+    --resort-color: #dc3545;
+    --font-main: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+body {
+    font-family: var(--font-main);
+    color: #2b2f38;
+    background-color: #f8fafc;
+    overflow-x: hidden;
+    margin: 0;
+    padding: 0;
+}
+
+/* Header */
+.bg-gradient-nav {
+    background: linear-gradient(135deg, #1e3a8a 0%, #0d6efd 100%);
+}
+
+.brand-icon {
+    font-size: 1.4rem;
+    color: #ffd166;
+}
+
+.fs-7 {
+    font-size: 0.85rem;
+}
+
+.fs-8 {
+    font-size: 0.75rem;
+}
+
+/* Map Layout Wrapper */
+.map-container-wrapper {
+    display: flex;
+    height: calc(100vh - 56px);
+    position: relative;
+    overflow: hidden;
+}
+
+/* Sidebar Panel */
+.sidebar-panel {
+    width: 420px;
+    min-width: 360px;
+    height: 100%;
+    background: #ffffff;
+    display: flex;
+    flex-direction: column;
+    z-index: 1000;
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.sidebar-panel.collapsed {
+    transform: translateX(-100%);
+    position: absolute;
+}
+
+.search-box input:focus {
+    box-shadow: none;
+    background-color: #ffffff;
+}
+
+/* Category Filter Chips */
+.category-chips-scroll {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scrollbar-width: none; /* Firefox */
+}
+
+.category-chips-scroll::-webkit-scrollbar {
+    display: none; /* Chrome, Safari, Edge */
+}
+
+.chip {
+    border: 1px solid #e2e8f0;
+    background: #ffffff;
+    color: #475569;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.chip:hover {
+    background: #f1f5f9;
+    border-color: #cbd5e1;
+}
+
+.chip.active {
+    background: #1e3a8a;
+    color: #ffffff;
+    border-color: #1e3a8a;
+    box-shadow: 0 2px 4px rgba(30, 58, 138, 0.25);
+}
+
+.chip.active i {
+    color: #ffffff !important;
+}
+
+/* Sidebar Content & Cards */
+.sidebar-content {
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.landmark-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 10px;
+    display: flex;
+    gap: 12px;
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.landmark-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.08);
+    border-color: #93c5fd;
+}
+
+.landmark-card.active-card {
+    border-color: #2563eb;
+    background-color: #eff6ff;
+    box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.3);
+}
+
+.landmark-card-img {
+    width: 90px;
+    height: 90px;
+    border-radius: 8px;
+    object-fit: cover;
+    flex-shrink: 0;
+    background-color: #e2e8f0;
+}
+
+.landmark-card-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-width: 0;
+}
+
+.landmark-card-title {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #1e293b;
+    margin: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.landmark-card-address {
+    font-size: 0.78rem;
+    color: #64748b;
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Badges for Categories */
+.badge-category {
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 6px;
+    display: inline-block;
+}
+
+.badge-nature { background: #dcfce7; color: #166534; }
+.badge-history { background: #dbeafe; color: #1e40af; }
+.badge-spiritual { background: #fef3c7; color: #92400e; }
+.badge-resort { background: #fee2e2; color: #991b1b; }
+
+/* Map View Area */
+.map-view-area {
+    flex: 1;
+    position: relative;
+    height: 100%;
+}
+
+#map {
+    width: 100%;
+    height: 100%;
+    background-color: #e5e3df;
+}
+
+/* Floating Controls */
+.map-floating-controls {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.floating-btn {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: #ffffff;
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #1e293b;
+    font-size: 1.1rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.floating-btn:hover {
+    background: #1e3a8a;
+    color: #ffffff;
+    transform: scale(1.06);
+}
+
+.map-guide-badge {
+    position: absolute;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(15, 23, 42, 0.85);
+    color: #ffffff;
+    padding: 8px 18px;
+    border-radius: 30px;
+    font-size: 0.82rem;
+    backdrop-filter: blur(4px);
+    z-index: 1000;
+    pointer-events: none;
+    max-width: 90%;
+    text-align: center;
+}
+
+/* Custom Marker Pins */
+.custom-pin {
+    width: 34px;
+    height: 34px;
+    border-radius: 50% 50% 50% 0;
+    transform: rotate(-45deg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid #ffffff;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+    cursor: pointer;
+    transition: transform 0.2s ease;
+}
+
+.custom-pin:hover {
+    transform: rotate(-45deg) scale(1.15);
+}
+
+.custom-pin i {
+    transform: rotate(45deg);
+    color: #ffffff;
+    font-size: 14px;
+}
+
+.pin-nature { background: #10b981; }
+.pin-history { background: #3b82f6; }
+.pin-spiritual { background: #f59e0b; }
+.pin-resort { background: #ef4444; }
+
+/* Custom Leaflet Popup */
+.leaflet-popup-content-wrapper {
+    padding: 0;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+}
+
+.leaflet-popup-content {
+    margin: 0;
+    line-height: 1.4;
+}
+
+.popup-card {
+    width: 270px;
+}
+
+.popup-img {
+    width: 100%;
+    height: 130px;
+    object-fit: cover;
+    display: block;
+}
+
+.popup-body {
+    padding: 12px 14px;
+}
+
+.popup-title {
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 4px;
+    color: #0f172a;
+}
+
+.popup-addr {
+    font-size: 0.78rem;
+    color: #64748b;
+    margin-bottom: 8px;
+}
+
+/* Modal Hero */
+.modal-hero-image {
+    height: 220px;
+    background-size: cover;
+    background-position: center;
+    position: relative;
+    background-color: #1e293b;
+}
+
+.modal-hero-close {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    background-color: rgba(0, 0, 0, 0.5);
+    border-radius: 50%;
+    padding: 8px;
+}
+
+.modal-hero-badge {
+    position: absolute;
+    bottom: 14px;
+    left: 18px;
+}
+
+/* Mobile responsive */
+@media (max-width: 768px) {
+    .sidebar-panel {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        z-index: 1050;
+    }
+    
+    .sidebar-panel.collapsed {
+        transform: translateY(100%);
+    }
+
+    .map-guide-badge {
+        display: none;
+    }
+}
